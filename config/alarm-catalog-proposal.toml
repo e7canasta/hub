@@ -1,0 +1,782 @@
+# ============================================================
+# ALARM CATALOG - PROPOSAL CANDIDATE
+# Arquitectura jerárquica basada en FSM + Teoría de Conjuntos
+# ============================================================
+# Cada regla tiene 4 dimensiones:
+#   - location/state: ¿dónde está el residente?
+#   - transition: ¿cómo se mueve entre estados?
+#   - dwell: ¿cuánto tiempo permanece en un estado?
+#   - action: ¿qué dispara cuando está en ese estado?
+#
+# Jerarquía de estados:
+#   in_bed = {lying, sitting_in_bed, bed_edge}
+#   out_of_bed = NOT(in_bed) = {standing, in_bathroom, in_room, ...}
+# ============================================================
+
+version = "2026.2-proposal"
+
+# ============================================================
+# ESTADOS (STATES)
+# ============================================================
+
+[states]
+
+  # --- IN_BED: conjunto principal ---
+  [states.in_bed]
+  label = "En cama"
+  type = "state"
+  parent = null
+  description = "Residente se encuentra en la cama"
+
+    [states.in_bed.lying]
+    label = "Acostado"
+    type = "sub_state"
+    parent = "in_bed"
+    description = "Posición acostado en la cama"
+
+    [states.in_bed.sitting_in_bed]
+    label = "Incorporado en cama"
+    type = "sub_state"
+    parent = "in_bed"
+    description = "Posición sentado/incorporado en la cama"
+
+    [states.in_bed.bed_edge]
+    label = "Borde de cama"
+    type = "sub_state"
+    parent = "in_bed"
+    description = "Posición sentado al borde de la cama"
+
+  # --- OUT_OF_BED: complemento de in_bed ---
+  [states.out_of_bed]
+  label = "Fuera de cama"
+  type = "complement"
+  of = "in_bed"
+  description = "Residente NO se encuentra en la cama (NOT(in_bed))"
+
+    [states.out_of_bed.standing]
+    label = "De pie"
+    type = "sub_state"
+    parent = "out_of_bed"
+    description = "Residente de pie sin estar en otra ubicación"
+
+    [states.out_of_bed.in_bathroom]
+    label = "En baño"
+    type = "sub_state"
+    parent = "out_of_bed"
+    description = "Residente dentro del baño"
+
+    [states.out_of_bed.in_room]
+    label = "En habitación"
+    type = "sub_state"
+    parent = "out_of_bed"
+    description = "Residente en la habitación pero no en cama"
+
+    [states.out_of_bed.hallway]
+    label = "En pasillo"
+    type = "sub_state"
+    parent = "out_of_bed"
+    description = "Residente en el pasillo"
+
+    [states.out_of_bed.outdoor]
+    label = "En exterior"
+    type = "sub_state"
+    parent = "out_of_bed"
+    description = "Residente en el exterior"
+
+  # --- IN_CHAIR: estado independiente ---
+  [states.in_chair]
+  label = "En silla"
+  type = "state"
+  parent = null
+  description = "Residente sentado en silla"
+
+  # --- IN_WHEELCHAIR: estado independiente ---
+  [states.in_wheelchair]
+  label = "En silla de ruedas"
+  type = "state"
+  parent = null
+  description = "Residente en silla de ruedas"
+
+  # --- SLEEP: estados de sueño ---
+  [states.sleep_in_bed]
+  label = "Durmiendo en cama"
+  type = "state"
+  parent = "in_bed"
+  description = "Residente dormido en cama"
+
+  [states.sleep_sitting_in_bed]
+  label = "Durmiendo incorporado"
+  type = "state"
+  parent = "in_bed"
+  description = "Residente dormido en posición incorporada"
+
+  [states.sleep_in_chair]
+  label = "Durmiendo en silla"
+  type = "state"
+  parent = "in_chair"
+  description = "Residente dormido en silla"
+
+# ============================================================
+# TRANSICIONES (TRANSITIONS)
+# ============================================================
+# Cada transición tiene:
+#   from: estado origen
+#   to: estado destino
+#   delay_minutes: tiempo de confirmación (0 = inmediato)
+#   sensitivity: low/standard/high
+
+[transitions]
+
+  # --- DENTRO DE IN_BED ---
+  [transitions.lying_to_sitting]
+  label = "Se incorpora en la cama"
+  from = "in_bed.lying"
+  to = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 15, step = 1, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [transitions.sitting_to_lying]
+  label = "Se acuesta desde incorporado"
+  from = "in_bed.sitting_in_bed"
+  to = "in_bed.lying"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.lying_to_edge]
+  label = "Se sienta al borde desde acostado"
+  from = "in_bed.lying"
+  to = "in_bed.bed_edge"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.edge_to_lying]
+  label = "Se acuesta desde el borde"
+  from = "in_bed.bed_edge"
+  to = "in_bed.lying"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.sitting_to_edge]
+  label = "Se desliza al borde desde incorporado"
+  from = "in_bed.sitting_in_bed"
+  to = "in_bed.bed_edge"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.edge_to_sitting]
+  label = "Se incorpora desde el borde"
+  from = "in_bed.bed_edge"
+  to = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  # --- IN_BED → OUT_OF_BED (levantarse) ---
+  [transitions.lying_to_standing]
+  label = "Se levanta desde acostado"
+  from = "in_bed.lying"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.sitting_to_standing]
+  label = "Se levanta desde incorporado"
+  from = "in_bed.sitting_in_bed"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.edge_to_standing]
+  label = "Se levanta desde el borde"
+  from = "in_bed.bed_edge"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  # --- OUT_OF_BED → IN_BED (acostarse) ---
+  [transitions.standing_to_lying]
+  label = "Se acosta desde de pie"
+  from = "out_of_bed.standing"
+  to = "in_bed.lying"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.standing_to_sitting]
+  label = "Se sienta en cama desde de pie"
+  from = "out_of_bed.standing"
+  to = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.standing_to_edge]
+  label = "Se sienta en borde desde de pie"
+  from = "out_of_bed.standing"
+  to = "in_bed.bed_edge"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  # --- DENTRO DE OUT_OF_BED ---
+  [transitions.standing_to_chair]
+  label = "Se sienta en silla"
+  from = "out_of_bed.standing"
+  to = "in_chair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.chair_to_standing]
+  label = "Se levanta de la silla"
+  from = "in_chair"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.standing_to_wheelchair]
+  label = "Se sienta en silla de ruedas"
+  from = "out_of_bed.standing"
+  to = "in_wheelchair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.wheelchair_to_standing]
+  label = "Se levanta de silla de ruedas"
+  from = "in_wheelchair"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.standing_to_bathroom]
+  label = "Entra al baño"
+  from = "out_of_bed.standing"
+  to = "out_of_bed.in_bathroom"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.bathroom_to_standing]
+  label = "Sale del baño"
+  from = "out_of_bed.in_bathroom"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.standing_to_hallway]
+  label = "Entra al pasillo"
+  from = "out_of_bed.standing"
+  to = "out_of_bed.hallway"
+  delay_minutes = { min = 0, max = 5, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.hallway_to_standing]
+  label = "Sale del pasillo"
+  from = "out_of_bed.hallway"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 5, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.standing_to_outdoor]
+  label = "Sale al exterior"
+  from = "out_of_bed.standing"
+  to = "out_of_bed.outdoor"
+  delay_minutes = { min = 0, max = 5, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [transitions.outdoor_to_standing]
+  label = "Regresa del exterior"
+  from = "out_of_bed.outdoor"
+  to = "out_of_bed.standing"
+  delay_minutes = { min = 0, max = 5, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  # --- TRANSICIONES DIRECTAS: BED ↔ CHAIR/WHEELCHAIR ---
+  # Transferencias directas sin pasar por standing (asistencia, sliding board, etc.)
+
+  [transitions.lying_to_chair]
+  label = "Transferencia directa de cama a silla (acostado)"
+  from = "in_bed.lying"
+  to = "in_chair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.sitting_to_chair]
+  label = "Transferencia directa de cama a silla (incorporado)"
+  from = "in_bed.sitting_in_bed"
+  to = "in_chair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.edge_to_chair]
+  label = "Transferencia directa de borde a silla"
+  from = "in_bed.bed_edge"
+  to = "in_chair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.lying_to_wheelchair]
+  label = "Transferencia directa de cama a silla de ruedas (acostado)"
+  from = "in_bed.lying"
+  to = "in_wheelchair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.sitting_to_wheelchair]
+  label = "Transferencia directa de cama a silla de ruedas (incorporado)"
+  from = "in_bed.sitting_in_bed"
+  to = "in_wheelchair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.edge_to_wheelchair]
+  label = "Transferencia directa de borde a silla de ruedas"
+  from = "in_bed.bed_edge"
+  to = "in_wheelchair"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  # --- TRANSICIONES DIRECTAS: CHAIR/WHEELCHAIR → BED ---
+
+  [transitions.chair_to_lying]
+  label = "Transferencia directa de silla a cama (acostado)"
+  from = "in_chair"
+  to = "in_bed.lying"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.chair_to_sitting]
+  label = "Transferencia directa de silla a cama (incorporado)"
+  from = "in_chair"
+  to = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.chair_to_edge]
+  label = "Transferencia directa de silla a borde de cama"
+  from = "in_chair"
+  to = "in_bed.bed_edge"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [transitions.wheelchair_to_lying]
+  label = "Transferencia directa de silla de ruedas a cama (acostado)"
+  from = "in_wheelchair"
+  to = "in_bed.lying"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.wheelchair_to_sitting]
+  label = "Transferencia directa de silla de ruedas a cama (incorporado)"
+  from = "in_wheelchair"
+  to = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.wheelchair_to_edge]
+  label = "Transferencia directa de silla de ruedas a borde de cama"
+  from = "in_wheelchair"
+  to = "in_bed.bed_edge"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  # --- TRANSICIONES DIRECTAS: BED ↔ BATHROOM ---
+  # Algunos residentes pueden ir directamente del baño a la cama
+
+  [transitions.bathroom_to_lying]
+  label = "Transferencia directa de baño a cama (acostado)"
+  from = "out_of_bed.in_bathroom"
+  to = "in_bed.lying"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.bathroom_to_sitting]
+  label = "Transferencia directa de baño a cama (incorporado)"
+  from = "out_of_bed.in_bathroom"
+  to = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.lying_to_bathroom]
+  label = "Transferencia directa de cama a baño (acostado)"
+  from = "in_bed.lying"
+  to = "out_of_bed.in_bathroom"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+  [transitions.sitting_to_bathroom]
+  label = "Transferencia directa de cama a baño (incorporado)"
+  from = "in_bed.sitting_in_bed"
+  to = "out_of_bed.in_bathroom"
+  delay_minutes = { min = 0, max = 10, step = 1, default = 2 }
+  sensitivity = { default = "standard" }
+
+# ============================================================
+# DWELLS (PERMANENCIA EN ESTADO)
+# ============================================================
+# Cada dwell mide cuánto tiempo permanece en un estado.
+# NOT(in_bed) = out_of_bed = {standing, in_bathroom, in_room, ...}
+
+[dwells]
+
+  [dwells.in_bed_dwell]
+  label = "Mucho tiempo en la cama"
+  state = "in_bed"
+  dwell_minutes = { min = 0, max = 480, step = 15, default = 300 }
+  sensitivity = { default = "standard" }
+
+  [dwells.out_of_bed_dwell]
+  label = "Mucho tiempo fuera de la cama"
+  state = "out_of_bed"  # = NOT(in_bed)
+  dwell_minutes = { min = 0, max = 120, step = 5, default = 10 }
+  sensitivity = { default = "standard" }
+
+  [dwells.sitting_dwell]
+  label = "Mucho tiempo incorporado en cama"
+  state = "in_bed.sitting_in_bed"
+  dwell_minutes = { min = 0, max = 60, step = 5, default = 10 }
+  sensitivity = { default = "standard" }
+
+  [dwells.bed_edge_dwell]
+  label = "Mucho tiempo al borde de la cama"
+  state = "in_bed.bed_edge"
+  dwell_minutes = { min = 0, max = 30, step = 5, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [dwells.standing_dwell]
+  label = "Mucho tiempo de pie"
+  state = "out_of_bed.standing"
+  dwell_minutes = { min = 0, max = 60, step = 5, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [dwells.bathroom_dwell]
+  label = "Mucho tiempo en el baño"
+  state = "out_of_bed.in_bathroom"
+  dwell_minutes = { min = 0, max = 60, step = 5, default = 10 }
+  sensitivity = { default = "standard" }
+
+  [dwells.room_absence_dwell]
+  label = "Mucho tiempo fuera de la habitación"
+  state = "out_of_bed"  # Simplificado: fuera de habitación ≈ fuera de cama
+  dwell_minutes = { min = 0, max = 180, step = 5, default = 60 }
+  sensitivity = { default = "standard" }
+
+  [dwells.outdoor_dwell]
+  label = "Mucho tiempo en el exterior"
+  state = "out_of_bed.outdoor"
+  dwell_minutes = { min = 0, max = 180, step = 5, default = 60 }
+  sensitivity = { default = "standard" }
+
+  [dwells.in_chair_dwell]
+  label = "Mucho tiempo en la silla"
+  state = "in_chair"
+  dwell_minutes = { min = 0, max = 240, step = 15, default = 150 }
+  sensitivity = { default = "standard" }
+
+  [dwells.in_wheelchair_dwell]
+  label = "Mucho tiempo en silla de ruedas"
+  state = "in_wheelchair"
+  dwell_minutes = { min = 0, max = 240, step = 15, default = 150 }
+  sensitivity = { default = "standard" }
+
+  # --- SLEEP DWELLS ---
+  [dwells.sleep_dwell]
+  label = "Mucho tiempo dormido"
+  state = "in_bed"  # Simplificado
+  dwell_minutes = { min = 0, max = 480, step = 15, default = 150 }
+  sensitivity = { default = "standard" }
+
+# ============================================================
+# FALL PREVENTION (RIESGO)
+# ============================================================
+# Acciones/posturas de riesgo que no son transiciones ni dwells.
+
+[fall_prevention]
+
+  [fall_prevention.fall]
+  label = "Caída detectada"
+  class = "event"
+  locked = true
+  delay_minutes = { min = 0, max = 2, step = 1, default = 0 }
+  sensitivity = { default = "standard" }
+
+  [fall_prevention.on_floor]
+  label = "Residente en el piso"
+  class = "consequence"
+  description = "NOT(in_bed) AND NOT(in_chair) AND NOT(in_wheelchair) AND NOT(standing)"
+  delay_minutes = { min = 0, max = 5, step = 1, default = 1 }
+  sensitivity = { default = "standard" }
+
+  [fall_prevention.standing_unassisted]
+  label = "De pie sin asistencia"
+  class = "posture"
+  state = "out_of_bed.standing"
+  requires_aid = null  # Aplica a todos
+  delay_minutes = { min = 0, max = 15, step = 1, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [fall_prevention.walking_without_aid]
+  label = "Camina sin su apoyo"
+  class = "action"
+  requires_aid = ["walker", "wheelchair"]
+  delay_minutes = { min = 0, max = 10, step = 1, default = 3 }
+  sensitivity = { default = "standard" }
+
+# ============================================================
+# ENVIRONMENT (ACCESORIOS)
+# ============================================================
+
+[environment]
+
+  [environment.bed_rail]
+  label = "Baranda de la cama"
+  class = "accessory"
+  watch = ["up", "pad"]
+  delay_minutes = { min = 0, max = 15, step = 1, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [environment.wheelchair_aid]
+  label = "Silla de ruedas del residente"
+  class = "accessory"
+  requires_aid = ["wheelchair"]
+  watch = ["present", "reach"]
+  delay_minutes = { min = 0, max = 30, step = 1, default = 10 }
+  sensitivity = { default = "standard" }
+
+  [environment.chair_aid]
+  label = "Silla de la habitación"
+  class = "accessory"
+  watch = ["present", "reach"]
+  delay_minutes = { min = 0, max = 30, step = 1, default = 10 }
+  sensitivity = { default = "standard" }
+
+  [environment.walker_aid]
+  label = "Andador del residente"
+  class = "accessory"
+  requires_aid = ["walker"]
+  watch = ["present", "reach"]
+  delay_minutes = { min = 0, max = 30, step = 1, default = 10 }
+  sensitivity = { default = "standard" }
+
+# ============================================================
+# SLEEP (SUEÑO)
+# ============================================================
+
+[sleep]
+
+  [sleep.sleep_in_bed]
+  label = "Se duerme en la cama"
+  state = "in_bed"
+  delay_minutes = { min = 0, max = 15, step = 1, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [sleep.sleep_sitting_in_bed]
+  label = "Se duerme incorporado en la cama"
+  state = "in_bed.sitting_in_bed"
+  delay_minutes = { min = 0, max = 15, step = 1, default = 5 }
+  sensitivity = { default = "standard" }
+
+  [sleep.sleep_in_chair]
+  label = "Se duerme en la silla"
+  state = "in_chair"
+  delay_minutes = { min = 0, max = 15, step = 1, default = 5 }
+  sensitivity = { default = "standard" }
+
+# ============================================================
+# PRESETS (MATRIZ DE NIVELES)
+# ============================================================
+
+[presets.low]
+  fall = { day = "alarm", night = "alarm" }
+  on_floor = { day = "alarm", night = "alarm" }
+  lying_to_standing = { day = "off", night = "notify" }
+  sitting_to_standing = { day = "off", night = "notify" }
+  edge_to_standing = { day = "off", night = "notify" }
+  out_of_bed_dwell = { day = "off", night = "notify", dwell_minutes = 60 }
+  standing_to_bathroom = { day = "off", night = "notify" }
+  bathroom_dwell = { day = "off", night = "notify", dwell_minutes = 30 }
+  standing_to_lying = { day = "off", night = "notify" }
+
+[presets.medium]
+  fall = { day = "alarm", night = "alarm" }
+  on_floor = { day = "alarm", night = "alarm" }
+  lying_to_standing = { day = "notify", night = "alarm" }
+  sitting_to_standing = { day = "notify", night = "alarm" }
+  edge_to_standing = { day = "notify", night = "alarm" }
+  out_of_bed_dwell = { day = "notify", night = "alarm", dwell_minutes = 30 }
+  standing_unassisted = { day = "off", night = "notify" }
+  standing_to_bathroom = { day = "notify", night = "notify" }
+  bathroom_dwell = { day = "notify", night = "alarm", dwell_minutes = 15 }
+  standing_to_lying = { day = "off", night = "notify" }
+  sitting_dwell = { day = "off", night = "notify", dwell_minutes = 30 }
+
+[presets.high]
+  fall = { day = "alarm", night = "alarm" }
+  on_floor = { day = "alarm", night = "alarm" }
+  lying_to_standing = { day = "alarm", night = "alarm" }
+  sitting_to_standing = { day = "alarm", night = "alarm" }
+  edge_to_standing = { day = "alarm", night = "alarm" }
+  out_of_bed_dwell = { day = "alarm", night = "alarm", dwell_minutes = 15 }
+  standing_unassisted = { day = "notify", night = "alarm" }
+  walking_without_aid = { day = "alarm", night = "alarm" }
+  standing_to_bathroom = { day = "notify", night = "alarm" }
+  bathroom_dwell = { day = "alarm", night = "alarm", dwell_minutes = 10 }
+  standing_to_lying = { day = "notify", night = "alarm" }
+  sitting_dwell = { day = "notify", night = "alarm", dwell_minutes = 15 }
+  bed_edge_dwell = { day = "notify", night = "alarm", dwell_minutes = 5 }
+
+# ============================================================
+# TEMPLATES (PLANTILLAS)
+# ============================================================
+
+[[templates]]
+id = "balanced"
+label = "Equilibrada"
+detail = "Solo el preset del nivel, sin ajustes de perfil."
+recommended_for = []
+
+[[templates]]
+id = "night_wandering"
+label = "Deambulación nocturna"
+detail = "Refuerza salidas de habitación y exterior durante la noche."
+recommended_for = ["wandering"]
+  [templates.rules]
+  standing_to_hallway = { day = "notify", night = "alarm" }
+  hallway_to_standing = { day = "off", night = "notify" }
+  standing_to_outdoor = { day = "alarm", night = "alarm" }
+  room_absence_dwell = { night = "alarm", dwell_minutes = 20 }
+  out_of_bed_dwell = { night = "alarm", dwell_minutes = 20 }
+  sleep_in_chair = { night = "alarm" }
+
+[[templates]]
+id = "wheelchair_transfers"
+label = "Transferencias a silla de ruedas"
+detail = "Prioriza el momento de la transferencia y el apoyo al alcance."
+recommended_for = ["wheelchair"]
+  [templates.rules]
+  wheelchair_to_standing = { day = "alarm", night = "alarm", delay_minutes = 0, sensitivity = "high" }
+  standing_to_wheelchair = { day = "notify", night = "notify" }
+  wheelchair_aid = { day = "alarm", night = "alarm", delay_minutes = 2 }
+  walking_without_aid = { day = "alarm", night = "alarm" }
+
+[[templates]]
+id = "bathroom_assist"
+label = "Asistencia al baño"
+detail = "Acompaña el circuito del baño con tiempos más cortos."
+recommended_for = []
+  [templates.rules]
+  standing_to_bathroom = { day = "notify", night = "notify" }
+  bathroom_to_standing = { day = "off", night = "notify" }
+  bathroom_dwell = { day = "alarm", night = "alarm", dwell_minutes = 10 }
+
+[[templates]]
+id = "post_fall"
+label = "Post-caída"
+detail = "Vigilancia reforzada de transiciones después de un evento."
+recommended_for = ["fall_risk"]
+  [templates.rules]
+  edge_to_standing = { day = "notify", night = "alarm", delay_minutes = 0 }
+  sitting_to_standing = { day = "notify", night = "notify", delay_minutes = 1 }
+  standing_unassisted = { day = "notify", night = "alarm", delay_minutes = 1 }
+  chair_to_standing = { day = "alarm", night = "alarm" }
+  on_floor = { sensitivity = "high" }
+
+# ============================================================
+# SENSITIVITY CALIBRATION
+# ============================================================
+
+[sensitivity_calibration.factor]
+low = 1.5
+standard = 1
+high = 0.5
+
+[sensitivity_calibration.floor_seconds]
+low = 60
+standard = 20
+high = 0
+
+# ============================================================
+# AUTOPILOT
+# ============================================================
+
+[autopilot]
+minimum_signals_for_raise = 1
+minimum_days_between_changes = 7
+
+# ============================================================
+# RECOMMENDATION
+# ============================================================
+
+[recomendacion]
+window_days = 14
+incident_window_days = 90
+medium_at = 3
+high_at = 6
+
+# ============================================================
+# RISK FACTORS
+# ============================================================
+
+[[risk_factors]]
+id = "fall_history"
+label = "Caídas registradas"
+
+[[risk_factors]]
+id = "bed_exits"
+label = "Salidas de cama nocturnas"
+
+[[risk_factors]]
+id = "wakeups"
+label = "Despertares nocturnos"
+
+[[risk_factors]]
+id = "bathroom"
+label = "Baños frecuentes"
+
+[[risk_factors]]
+id = "night_activity"
+label = "Actividad nocturna"
+
+[[risk_factors]]
+id = "gait"
+label = "Marcha lenta"
+
+[[risk_factors]]
+id = "transfers"
+label = "Transferencias frecuentes"
+
+[[risk_factors]]
+id = "walker"
+label = "Usa andador"
+
+[[risk_factors]]
+id = "wheelchair"
+label = "Usa silla de ruedas"
+
+[[risk_factors]]
+id = "wandering"
+label = "Deambulación"
+
+# ============================================================
+# ACTIONS (ACCIONES DISPONIBLES)
+# ============================================================
+
+[actions]
+values = ["off", "notify", "alarm"]
+
+# ============================================================
+# SHIFTS (TURNOS)
+# ============================================================
+
+[shifts]
+values = ["day", "night"]
+day_start = 7
+night_start = 19
+
+# ============================================================
+# MOBILITY AIDS (AYUDAS DE MOVILIDAD)
+# ============================================================
+
+[mobility_aids]
+values = ["none", "walker", "wheelchair"]
+
+# ============================================================
+# MODES (MODOS)
+# ============================================================
+
+[modes]
+values = ["preset", "custom"]

@@ -1,0 +1,68 @@
+# just/justfile
+#
+# Orquestacion del workspace `hub` (system of record en Rust).
+#
+# Modulos:
+#   hub.just  ciclo de vida del binario y la base SQLite
+#   sdk.just  escenas y CLI del SDK (ciclo completo de dominio)
+#
+# Como usarlo:
+#   cd just && just <receta>
+#   o bien:  just --justfile just/justfile <receta>
+#
+# Variables sensibles se sobreescriben por entorno, p.ej.:
+#   MANA_HUB_DATABASE_URL=./otra.sqlite API_PORT=9000 just hub-start
+
+set dotenv-load := false
+
+# --- rutas del workspace ---------------------------------------------------
+# hub_root y just_dir se definen en el Justfile raiz (hub/Justfile) y se
+# heredan al importar este parcial. No se redefinen aqui para evitar el
+# error de multiple definicion y para que resuelvan a la raiz del repo.
+
+# --- configuracion del hub -------------------------------------------------
+database_url := env_var_or_default("MANA_HUB_DATABASE_URL", hub_root / "hub.sqlite")
+hub_port     := env_var_or_default("API_PORT", "8780")
+hub_host     := env_var_or_default("API_HOST", "0.0.0.0")
+seed_demo    := env_var_or_default("MANA_HUB_SEED_DEMO", "1")
+rust_log     := env_var_or_default("RUST_LOG", "info")
+
+# --- binarios de release ---------------------------------------------------
+# El target puede estar redirigido por cargo config o CARGO_TARGET_DIR, asi que
+# no se asume hub_root/target. Se resuelve en runtime con este comando, que las
+# recetas usan para armar la ruta al binario.
+cargo_target_cmd := "cargo metadata --no-deps --format-version 1 | python3 -c 'import json,sys; print(json.load(sys.stdin)[\"target_directory\"])'"
+
+# --- runtime ---------------------------------------------------------------
+pid_file    := hub_root / "var" / "hub.pid"
+log_file    := hub_root / "var" / "log" / "hub.log"
+hub_url     := env_var_or_default("MANA_HUB_URL", "http://localhost:" + hub_port)
+scenes_dir  := hub_root / "crates" / "mana-sdk" / "scenes"
+
+import "./hub.just"
+import "./sdk.just"
+
+# Lista las recetas principales.
+default:
+    @echo "Operacion del hub (system of record)"
+    @echo
+    @echo "Ciclo de vida:"
+    @echo "  just hub-build     compilar mana-hub + mana (CLI) en release"
+    @echo "  just hub-start     arrancar mana-hub en segundo plano"
+    @echo "  just hub-stop      detener mana-hub (SIGTERM)"
+    @echo "  just hub-restart   reiniciar"
+    @echo "  just hub-status    pid + /health"
+    @echo
+    @echo "Base de datos:"
+    @echo "  just db-reset      borrar la SQLite (detiene el hub)"
+    @echo "  just db-fresh      base fresca + hub arrancado"
+    @echo "  just db-shell      abrir sqlite3 sobre la base"
+    @echo
+    @echo "SDK / ciclo de dominio:"
+    @echo "  just ciclo         correr todas las escenas en orden (una sola base)"
+    @echo "  just ciclo-fresco  base fresca + ciclo completo"
+    @echo "  just regression    REGRESION: cada escena sobre base fresca (gate 11/11)"
+    @echo "  just sdk-cli *a    pasar argumentos libres al CLI mana"
+    @echo "  just sdk-scene-load <escena.json>"
+    @echo
+    @echo "Variables: MANA_HUB_DATABASE_URL, API_PORT, API_HOST, MANA_HUB_SEED_DEMO, MANA_HUB_URL, RUST_LOG"

@@ -1,0 +1,752 @@
+[[ruta]]
+id = "auth.login.post"
+metodo = "POST"
+patron = "/api/v1/auth/login"
+contexto = "identidad"
+sirve = "rust"
+
+[[ruta]]
+id = "auth.me.get"
+metodo = "GET"
+patron = "/api/v1/auth/me"
+contexto = "identidad"
+sirve = "rust"
+
+[[ruta]]
+id = "auth.logout.post"
+metodo = "POST"
+patron = "/api/v1/auth/logout"
+contexto = "identidad"
+sirve = "rust"
+
+[[ruta]]
+id = "events.internal.post"
+metodo = "POST"
+patron = "/internal/v1/events"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "clinical.incidents.ingest.post"
+metodo = "POST"
+patron = "/internal/v1/clinical/incidents"
+contexto = "historia"
+sirve = "rust"
+
+[[ruta]]
+id = "clinical.sleep-summaries.ingest.post"
+metodo = "POST"
+patron = "/internal/v1/clinical/sleep-summaries"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "clinical.mobility-summaries.ingest.post"
+metodo = "POST"
+patron = "/internal/v1/clinical/mobility-summaries"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "clinical.bathroom-summaries.ingest.post"
+metodo = "POST"
+patron = "/internal/v1/clinical/bathroom-summaries"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "rounds.current.get"
+metodo = "GET"
+patron = "/api/v1/rounds/current"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "rounds.list.get"
+metodo = "GET"
+patron = "/api/v1/rounds"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "rounds.create.post"
+metodo = "POST"
+patron = "/api/v1/rounds"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "rounds.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/rounds/:roundId"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "rounds.detail.get"
+metodo = "GET"
+patron = "/api/v1/rounds/:roundId"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "round-tasks.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/round-tasks/:taskId"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.catalog.get"
+metodo = "GET"
+patron = "/api/v1/alarm-presets/catalog"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.list.get"
+metodo = "GET"
+patron = "/api/v1/alarm-presets"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.resident.get"
+metodo = "GET"
+patron = "/api/v1/alarm-presets/:residentId"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.resident.patch"
+metodo = "PATCH"
+patron = "/api/v1/alarm-presets/:residentId"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.recommendations.post"
+metodo = "POST"
+patron = "/api/v1/alarm-presets/apply-recommendations"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.autopilot.post"
+metodo = "POST"
+patron = "/api/v1/alarm-presets/autopilot"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.history.get"
+metodo = "GET"
+patron = "/api/v1/alarm-presets/:residentId/history"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "alarm-presets.recommendation.post"
+metodo = "POST"
+patron = "/api/v1/alarm-presets/:residentId/apply-recommendation"
+contexto = "politica"
+sirve = "rust"
+
+[[ruta]]
+id = "reports.summary.get"
+metodo = "GET"
+patron = "/api/v1/reports/summary"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "audit-log.list.get"
+metodo = "GET"
+patron = "/api/v1/audit-log"
+contexto = "auditoria"
+sirve = "rust"
+
+[[ruta]]
+id = "users.list.get"
+metodo = "GET"
+patron = "/api/v1/users"
+contexto = "identidad"
+sirve = "rust"
+
+[[ruta]]
+id = "users.create.post"
+metodo = "POST"
+patron = "/api/v1/users"
+contexto = "identidad"
+sirve = "rust"
+
+[[ruta]]
+id = "users.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/users/:userId"
+contexto = "identidad"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.shifts.get"
+metodo = "GET"
+patron = "/api/v1/facilities/:facilityId/shifts"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.shifts.put"
+metodo = "PUT"
+patron = "/api/v1/facilities/:facilityId/shifts"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.list.get"
+metodo = "GET"
+patron = "/api/v1/facilities"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.detail.get"
+metodo = "GET"
+patron = "/api/v1/facilities/:facilityId"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.tree.get"
+metodo = "GET"
+patron = "/api/v1/facilities/:facilityId/tree"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/facilities/:facilityId"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.create.post"
+metodo = "POST"
+patron = "/api/v1/facilities"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.list.get"
+metodo = "GET"
+patron = "/api/v1/wings"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/wings/:wingId"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.board.get"
+metodo = "GET"
+patron = "/api/v1/wings/:wingId/board"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "companion.rooms.get"
+metodo = "GET"
+patron = "/api/v1/companion/rooms"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.rooms.get"
+metodo = "GET"
+patron = "/api/v1/wings/:wingId/rooms"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.beds.get"
+metodo = "GET"
+patron = "/api/v1/rooms/:roomId/beds"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.privacy-regions.get"
+metodo = "GET"
+patron = "/api/v1/rooms/:roomId/privacy-regions"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.privacy-regions.put"
+metodo = "PUT"
+patron = "/api/v1/rooms/:roomId/privacy-regions"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "beds.list.get"
+metodo = "GET"
+patron = "/api/v1/beds"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "beds.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/beds/:bedId"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "facilities.wings.create.post"
+metodo = "POST"
+patron = "/api/v1/facilities/:facilityId/wings"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.rooms.create.post"
+metodo = "POST"
+patron = "/api/v1/wings/:wingId/rooms"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/rooms/:roomId"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.planogram.get"
+metodo = "GET"
+patron = "/api/v1/wings/:wingId/planogram"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.planogram.put"
+metodo = "PUT"
+patron = "/api/v1/wings/:wingId/planogram"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.coverage.get"
+metodo = "GET"
+patron = "/api/v1/wings/:wingId/coverage"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "wings.coverage.put"
+metodo = "PUT"
+patron = "/api/v1/wings/:wingId/coverage"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "staff-groups.list.get"
+metodo = "GET"
+patron = "/api/v1/staff-groups"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "staff-groups.detail.get"
+metodo = "GET"
+patron = "/api/v1/staff-groups/:groupId"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "staff-groups.create.post"
+metodo = "POST"
+patron = "/api/v1/staff-groups"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "staff-groups.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/staff-groups/:groupId"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "staff-groups.members.put"
+metodo = "PUT"
+patron = "/api/v1/staff-groups/:groupId/members"
+contexto = "cobertura"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.beds.create.post"
+metodo = "POST"
+patron = "/api/v1/rooms/:roomId/beds"
+contexto = "residencia"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.list.get"
+metodo = "GET"
+patron = "/api/v1/alerts"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.create.post"
+metodo = "POST"
+patron = "/api/v1/alerts"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.view.post"
+metodo = "POST"
+patron = "/api/v1/alerts/:alertId/view"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.peek.post"
+metodo = "POST"
+patron = "/api/v1/rooms/:roomId/peek"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/alerts/:alertId"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.deliveries.get"
+metodo = "GET"
+patron = "/api/v1/alerts/:alertId/deliveries"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.deliveries.create.post"
+metodo = "POST"
+patron = "/api/v1/alerts/:alertId/deliveries"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "alerts.delivery-events.create.post"
+metodo = "POST"
+patron = "/api/v1/deliveries/:deliveryId/events"
+contexto = "vigilancia"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.list.get"
+metodo = "GET"
+patron = "/api/v1/residents"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.detail.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.incidents.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/incidents"
+contexto = "historia"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.sleep.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/sleep"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.mobility.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/mobility"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.bathroom.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/bathroom"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.care.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/care"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.assignments.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/assignments"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.current-state.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/current-state"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.timeline.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/timeline"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.events.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/events"
+contexto = "observacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.notes.get"
+metodo = "GET"
+patron = "/api/v1/residents/:residentId/notes"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "incidents.sequence.get"
+metodo = "GET"
+patron = "/api/v1/incidents/:incidentId/sequence"
+contexto = "historia"
+sirve = "rust"
+
+[[ruta]]
+id = "incidents.review.patch"
+metodo = "PATCH"
+patron = "/api/v1/incidents/:incidentId"
+contexto = "historia"
+sirve = "rust"
+
+[[ruta]]
+id = "incidents.update.patch"
+metodo = "POST"
+patron = "/api/v1/incidents/:incidentId/reviews"
+contexto = "historia"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/residents/:residentId"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.discharge.post"
+metodo = "POST"
+patron = "/api/v1/residents/:residentId/discharge"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.notes.create.post"
+metodo = "POST"
+patron = "/api/v1/residents/:residentId/notes"
+contexto = "cuidado"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.create.post"
+metodo = "POST"
+patron = "/api/v1/residents"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "residents.assignments.create.post"
+metodo = "POST"
+patron = "/api/v1/residents/:residentId/assignments"
+contexto = "poblacion"
+sirve = "rust"
+
+[[ruta]]
+id = "beds.assignment.delete"
+metodo = "DELETE"
+patron = "/api/v1/beds/:bedId/assignment"
+contexto = "poblacion"
+sirve = "rust"
+
+# Node responde 204 a OPTIONS de cualquier path antes de mirar el router
+# (api/server.js:409). No se puede expresar enumerando patrones, y sin esta
+# entrada cada preflight del panel entraria como ruta no inventariada.
+[[ruta]]
+id = "cors.preflight.options"
+metodo = "OPTIONS"
+patron = "*"
+contexto = "plataforma"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.streams.list.get"
+metodo = "GET"
+patron = "/api/v1/rooms/:roomId/streams"
+contexto = "streams"
+sirve = "rust"
+
+[[ruta]]
+id = "rooms.streams.create.post"
+metodo = "POST"
+patron = "/api/v1/rooms/:roomId/streams"
+contexto = "streams"
+sirve = "rust"
+
+[[ruta]]
+id = "streams.detail.get"
+metodo = "GET"
+patron = "/api/v1/streams/:streamId"
+contexto = "streams"
+sirve = "rust"
+
+[[ruta]]
+id = "streams.regions.list.get"
+metodo = "GET"
+patron = "/api/v1/streams/:streamId/regions"
+contexto = "streams"
+sirve = "rust"
+
+[[ruta]]
+id = "streams.regions.replace.put"
+metodo = "PUT"
+patron = "/api/v1/streams/:streamId/regions"
+contexto = "streams"
+sirve = "rust"
+
+[[ruta]]
+id = "streams.regions.update.patch"
+metodo = "PATCH"
+patron = "/api/v1/streams/:streamId/regions/:regionId"
+contexto = "streams"
+sirve = "rust"
+
+# ============================================================
+# Internal API (evidence, timelines, clip windows)
+# ============================================================
+
+[[ruta]]
+id = "internal.evidence.post"
+metodo = "POST"
+patron = "/internal/v1/evidence"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.evidence.get"
+metodo = "GET"
+patron = "/internal/v1/evidence/:evidenceId"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.evidence.list"
+metodo = "GET"
+patron = "/internal/v1/evidence"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.timelines.post"
+metodo = "POST"
+patron = "/internal/v1/timelines"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.timelines.get"
+metodo = "GET"
+patron = "/internal/v1/timelines/:timelineId"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.timelines.close"
+metodo = "POST"
+patron = "/internal/v1/timelines/:timelineId/close"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.clip-windows.post"
+metodo = "POST"
+patron = "/internal/v1/clip-windows"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.clip-windows.get"
+metodo = "GET"
+patron = "/internal/v1/clip-windows/:windowId"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.clip-windows.close"
+metodo = "POST"
+patron = "/internal/v1/clip-windows/:windowId/close"
+contexto = "evidence"
+sirve = "rust"
+
+[[ruta]]
+id = "internal.clip-windows.list-open"
+metodo = "GET"
+patron = "/internal/v1/clip-windows/:bedId/open"
+contexto = "evidence"
+sirve = "rust"
+
+# ============================================================
+# Engine API (perception events, state)
+# ============================================================
+
+[[ruta]]
+id = "engine.perception.post"
+metodo = "POST"
+patron = "/internal/v1/engine/perception"
+contexto = "engine"
+sirve = "rust"
+
+[[ruta]]
+id = "engine.tick.post"
+metodo = "POST"
+patron = "/internal/v1/engine/tick"
+contexto = "engine"
+sirve = "rust"
+
+[[ruta]]
+id = "engine.state.get"
+metodo = "GET"
+patron = "/internal/v1/engine/state/:bedId"
+contexto = "engine"
+sirve = "rust"

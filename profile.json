@@ -1,0 +1,45 @@
+{
+  "risk_level": "medium",
+  "mobility_aid": "none",
+  "autopilot": false,
+  "mode": "custom",
+  "template_id": "balanced",
+  "overrides": {
+    "bed_exit": {
+      "day": "notify",
+      "night": "alarm",
+      "delay_minutes": 1,
+      "sensitivity": "standard"
+    },
+    "out_of_bed_dwell": {
+      "day": "notify",
+      "night": "alarm",
+      "dwell_minutes": 10,
+      "sensitivity": "standard"
+    },
+    "standing_unassisted": {
+      "day": "notify",
+      "night": "alarm",
+      "delay_minutes": 5,
+      "sensitivity": "standard"
+    },
+    "bathroom_visit": {
+      "day": "notify",
+      "night": "notify",
+      "delay_minutes": 0,
+      "sensitivity": "standard"
+    },
+    "bathroom_dwell": {
+      "day": "alarm",
+      "night": "alarm",
+      "dwell_minutes": 10,
+      "sensitivity": "standard"
+    },
+    "bed_entry": {
+      "day": "notify",
+      "night": "notify",
+      "delay_minutes": 0,
+      "sensitivity": "standard"
+    }
+  }
+}

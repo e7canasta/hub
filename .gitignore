@@ -1,0 +1,13 @@
+/target
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.obsidian/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

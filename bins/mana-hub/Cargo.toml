@@ -1,0 +1,19 @@
+[package]
+name = "mana-hub"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+axum.workspace = true
+mana-app.workspace = true
+mana-http.workspace = true
+mana-kernel = { path = "../../crates/mana-kernel" }
+mana-nats = { path = "../../crates/mana-nats" }
+mana-observation = { path = "../../crates/mana-observation" }
+serde_json = "1"
+thiserror = "2"
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid = { version = "1", features = ["v4"] }

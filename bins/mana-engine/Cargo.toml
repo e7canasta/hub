@@ -1,0 +1,17 @@
+[package]
+name = "mana-engine-bin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "mana-engine"
+path = "src/main.rs"
+
+[dependencies]
+mana-engine-v2 = { path = "../../crates/mana-engine-v2" }
+mana-engine-worker = { path = "../../crates/mana-engine-worker" }
+mana-nats = { path = "../../crates/mana-nats" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "bins/*"]
+exclude = ["src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[workspace.dependencies]
+argon2 = { version = "0.5", features = ["rand"] }
+async-nats = "0.39"
+axum = "0.8"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["clock", "serde"] }
+diesel = { version = "2.2", features = ["sqlite", "r2d2", "chrono"] }
+diesel_migrations = "2.2"
+futures-util = "0.3"
+http = "1"
+mana-app = { path = "crates/mana-app" }
+mana-http = { path = "crates/mana-http" }
+mana-kernel = { path = "crates/mana-kernel" }
+mana-motores = { path = "crates/mana-motores" }
+mana-sdk = { path = "crates/mana-sdk" }
+mana-storage = { path = "crates/mana-storage" }
+mana-wire = { path = "crates/mana-wire" }
+rand = "0.10"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+toml = "0.8"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+url = "2"

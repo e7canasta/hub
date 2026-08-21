@@ -1,0 +1,21 @@
+[package]
+name = "mana-sentinel-bin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "mana-sentinel"
+path = "src/main.rs"
+
+[dependencies]
+ctx-politica = { path = "../../crates/ctx-politica" }
+mana-engine-v2 = { path = "../../crates/mana-engine-v2" }
+mana-hub-client = { path = "../../crates/mana-hub-client" }
+mana-sentinel = { path = "../../crates/mana-sentinel" }
+mana-nats = { path = "../../crates/mana-nats" }
+serde_json = "1"
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

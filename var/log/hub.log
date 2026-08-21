@@ -1,0 +1,5 @@
+2026-08-20T11:38:30.472204Z  INFO startup: mana_hub: bins/mana-hub/src/main.rs:46: mana-hub arrancando port=8780 host=0.0.0.0 database=/home/visiona/workspace/virtual-rounds/hub/hub.sqlite seed_demo=true seed_residence=false scan_period_secs=30
+2026-08-20T11:38:30.473681Z  INFO startup: mana_app::state: crates/mana-app/src/state.rs:220: alarm catalog loaded path=config/alarm-catalog.toml version=2026.1
+2026-08-20T11:38:30.478986Z  INFO startup: mana_hub: bins/mana-hub/src/main.rs:64: scan loop iniciado
+2026-08-20T11:38:30.526175Z  INFO startup: mana_hub: bins/mana-hub/src/main.rs:69: usuarios demo sembrados
+2026-08-20T11:38:30.526738Z  INFO mana_hub: bins/mana-hub/src/main.rs:93: mana-hub escuchando address=0.0.0.0:8780

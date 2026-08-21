@@ -1,0 +1,1574 @@
+# Catalogo de alarmas. **Es dato, no codigo**: cambiar un umbral clinico es
+# un diff de este archivo y nunca un deploy.
+#
+# Generado desde `api/alarm-presets.js`, que era su fuente en Node. La clase
+# de cada regla no se declara aparte: la lleva su temporizador. `confirm` es
+# una transicion —cuanto espera el sistema antes de darla por cierta— y
+# `dwell` es una permanencia —cuanto tolera la situacion—. Que las dos cosas
+# se llamaran igual era la confusion de fondo.
+
+version = "2026.1"
+
+levels = ["low", "medium", "high"]
+mobility_aids = ["none", "walker", "wheelchair"]
+actions = ["off", "notify", "alarm"]
+shifts = ["day", "night"]
+modes = ["preset", "custom"]
+sensitivities = ["low", "standard", "high"]
+
+# Corte operativo del turno, en hora local de la residencia. Lo publica el
+# catalogo para que el motor y la pantalla no puedan discrepar.
+[shift_hours]
+day_start = 7
+night_start = 19
+
+# Traduccion de la sensibilidad a cuanto se sostiene el estado antes de
+# avisar. Con el temporizador en cero igual hay un piso: sin el, cualquier
+# parpadeo del detector se convierte en una alarma.
+[sensitivity_calibration.factor]
+low = 1.5
+standard = 1
+high = 0.5
+
+[sensitivity_calibration.floor_seconds]
+low = 60
+standard = 20
+high = 0
+
+# Que nivel de alerta produce cada accion. Tambien politica: quien recibe un
+# "notify" no ve lo mismo que quien recibe un "alarm".
+[action_level]
+notify = "medium"
+alarm = "high"
+
+[[groups]]
+id = "fall_prevention"
+label = "Prevención de caídas"
+detail = "Transiciones, posturas y exposición que anteceden a una caída."
+
+[[groups]]
+id = "location"
+label = "Ubicación y permanencia"
+detail = "Dónde quedó el residente y cuánto tiempo lleva ahí."
+
+[[groups]]
+id = "sleep"
+label = "Sueño y descanso"
+detail = "Cuándo se duerme, en qué postura y cuánto dura el episodio."
+
+[[groups]]
+id = "environment"
+label = "Entorno y accesorios"
+detail = "Lo que tiene que estar en su lugar mientras el residente está en la cama."
+
+[[rules]]
+id = "fall"
+group = "fall_prevention"
+label = "Caída detectada"
+short_label = "Caída"
+detail = "Siempre activa. Ningún preset ni ajuste puede desactivarla."
+pictogram = "/assets/pictogramas/new_features_fall.webp"
+art = "framed"
+locked = true
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 2
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "on_floor"
+group = "fall_prevention"
+label = "Residente en el piso"
+short_label = "En el piso"
+detail = "Detecta que quedó en el piso: acostado, sentado o de rodillas."
+pictogram = "/assets/pictogramas/laying_on_floor.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 5
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "bed_exit"
+group = "fall_prevention"
+label = "Se levanta de la cama"
+short_label = "Sale de la cama"
+detail = "La transición con más caídas asociadas en la observación."
+pictogram = "/assets/pictogramas/getting_up_from_bed_large.webp"
+art = "framed"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "out_of_bed_dwell"
+group = "fall_prevention"
+label = "Mucho tiempo fuera de la cama"
+short_label = "Tiempo fuera de cama"
+detail = "Cuánto lleva levantado. De noche, es la exposición que sigue a la salida."
+pictogram = "/assets/pictogramas/out_of_view.webp"
+art = "figure"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 120
+step = 5
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "bed_edge"
+group = "fall_prevention"
+label = "Se sienta al borde de la cama"
+short_label = "Borde de la cama"
+detail = "Da margen para asistir antes de que intente salir."
+pictogram = "/assets/pictogramas/sitting_on_bed_edge.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "sitting_in_bed"
+group = "fall_prevention"
+label = "Se incorpora en la cama"
+short_label = "Se incorpora"
+detail = "El aviso más temprano de la secuencia: todavía está dentro de la cama."
+pictogram = "/assets/pictogramas/sitting_in_bed.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 15
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "chair_exit"
+group = "fall_prevention"
+label = "Se levanta de la silla"
+short_label = "Sale de la silla"
+detail = "Alerta cuando se incorpora, sobre todo después de estar en reposo."
+pictogram = "/assets/pictogramas/getting_up_from_chair_large.webp"
+art = "framed"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "wheelchair_exit"
+group = "fall_prevention"
+label = "Se levanta de la silla de ruedas"
+short_label = "Silla de ruedas"
+detail = "Las transferencias cama-silla concentran el mayor riesgo observado."
+pictogram = "/assets/pictogramas/getting_up_from_wheelchair_large.webp"
+art = "figure"
+locked = false
+requires_aid = ["wheelchair"]
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "standing_unassisted"
+group = "fall_prevention"
+label = "De pie sin asistencia"
+short_label = "De pie solo"
+detail = "Se mantiene de pie en la habitación sin personal presente."
+pictogram = "/assets/pictogramas/standing.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 15
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "walking_without_aid"
+group = "fall_prevention"
+label = "Camina sin su apoyo"
+short_label = "Sin su apoyo"
+detail = "Detecta marcha sin el andador o la silla que el residente necesita."
+pictogram = "/assets/pictogramas/walking_without_aid_large.webp"
+art = "framed"
+locked = false
+requires_aid = ["walker", "wheelchair"]
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "bed_entry"
+group = "location"
+label = "Se acuesta en la cama"
+short_label = "Se acuesta"
+detail = "Confirma que volvió a la cama: cierra el episodio que abrió la salida."
+pictogram = "/assets/pictogramas/laying_in_bed.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "in_bed_dwell"
+group = "location"
+label = "Mucho tiempo en la cama"
+short_label = "Tiempo en la cama"
+detail = "Permanencia en la cama durante el turno. Útil de día, para vigilar el encamamiento."
+pictogram = "/assets/pictogramas/laying_in_bed.webp"
+art = "figure"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 480
+step = 15
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "chair_sit"
+group = "location"
+label = "Se sienta en la silla"
+short_label = "Se sienta"
+detail = "Confirma que quedó sentado: es el final de una transferencia, no una caída."
+pictogram = "/assets/pictogramas/sitting_in_chair.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "wheelchair_sit"
+group = "location"
+label = "Se sienta en la silla de ruedas"
+short_label = "En silla de ruedas"
+detail = "Cierra la transferencia hacia la silla de ruedas."
+pictogram = "/assets/pictogramas/sitting_in_wheelchair.webp"
+art = "figure"
+locked = false
+requires_aid = ["wheelchair"]
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "sitting_dwell"
+group = "location"
+label = "Mucho tiempo sentado"
+short_label = "Tiempo sentado"
+detail = "Sentado en silla o en silla de ruedas sin cambio de postura."
+pictogram = "/assets/pictogramas/sitting_in_chair.webp"
+art = "figure"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 240
+step = 15
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "bathroom_visit"
+group = "location"
+label = "Entra al baño"
+short_label = "Entra al baño"
+detail = "Avisa el ingreso al baño, donde el sistema deja de observar la postura."
+pictogram = "/assets/pictogramas/out_of_view_bathroom.webp"
+art = "scene"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "bathroom_dwell"
+group = "location"
+label = "Mucho tiempo en el baño"
+short_label = "Tiempo en el baño"
+detail = "Avisa cuando la permanencia en el baño supera el tiempo configurado."
+pictogram = "/assets/pictogramas/out_of_view_bathroom.webp"
+art = "scene"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 60
+step = 5
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "room_exit"
+group = "location"
+label = "Sale de la habitación"
+short_label = "Sale del cuarto"
+detail = "Salida hacia pasillo o área común."
+pictogram = "/assets/pictogramas/out_of_view_commonarea.webp"
+art = "scene"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 10
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "room_absence_dwell"
+group = "location"
+label = "Mucho tiempo fuera de la habitación"
+short_label = "Tiempo sin volver"
+detail = "Ausencia prolongada sin volver a la habitación."
+pictogram = "/assets/pictogramas/out_of_view_commonarea.webp"
+art = "scene"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 180
+step = 5
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "outdoor_exit"
+group = "location"
+label = "Sale al exterior"
+short_label = "Sale al exterior"
+detail = "Salida al jardín o al exterior del edificio."
+pictogram = "/assets/pictogramas/out_of_view_garden.webp"
+art = "scene"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 5
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "outdoor_dwell"
+group = "location"
+label = "Mucho tiempo en el exterior"
+short_label = "Tiempo afuera"
+detail = "Permanencia prolongada fuera del edificio."
+pictogram = "/assets/pictogramas/out_of_view_garden.webp"
+art = "scene"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 180
+step = 5
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "bed_rail"
+group = "environment"
+label = "Baranda de la cama"
+short_label = "La baranda"
+detail = "Con el residente en la cama, la baranda tiene que estar levantada y con su protector."
+pictogram = "/assets/aid/bed_warn.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "watch"
+kind = "watch"
+type = "multi"
+label = "Qué vigilar"
+detail = "Avisa si falla alguna de las condiciones marcadas."
+options = [{ value = "up", label = "Que esté levantada", detail = "Avisa si quedó abajo con el residente en la cama." }, { value = "pad", label = "Que tenga su protector", detail = "Avisa si está levantada pero sin el acolchado." }]
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 15
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "wheelchair_aid"
+group = "environment"
+label = "Silla de ruedas del residente"
+short_label = "Su silla de ruedas"
+detail = "El apoyo declarado tiene que estar en la habitación y al alcance de la cama."
+pictogram = "/assets/aid/wheelchair_warn.webp"
+art = "figure"
+locked = false
+requires_aid = ["wheelchair"]
+class = "transition"
+[[rules.params]]
+key = "watch"
+kind = "watch"
+type = "multi"
+label = "Qué vigilar"
+detail = "Avisa si falla alguna de las condiciones marcadas."
+options = [{ value = "present", label = "Que esté en la habitación", detail = "Avisa si no está a la vista." }, { value = "reach", label = "Que esté al alcance", detail = "Avisa si está en la habitación pero lejos de la cama." }]
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 30
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "chair_aid"
+group = "environment"
+label = "Silla de la habitación"
+short_label = "La silla"
+detail = "El punto de apoyo para sentarse fuera de la cama."
+pictogram = "/assets/aid/chair_warn.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "watch"
+kind = "watch"
+type = "multi"
+label = "Qué vigilar"
+detail = "Avisa si falla alguna de las condiciones marcadas."
+options = [{ value = "present", label = "Que esté en la habitación", detail = "Avisa si no está a la vista." }, { value = "reach", label = "Que esté al alcance", detail = "Avisa si está en la habitación pero lejos de la cama." }]
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 30
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "walker_aid"
+group = "environment"
+label = "Andador del residente"
+short_label = "Su andador"
+detail = "El apoyo declarado tiene que estar en la habitación y al alcance de la cama."
+pictogram = "/assets/aid/walker_warn.webp"
+art = "figure"
+locked = false
+requires_aid = ["walker"]
+class = "transition"
+[[rules.params]]
+key = "watch"
+kind = "watch"
+type = "multi"
+label = "Qué vigilar"
+detail = "Avisa si falla alguna de las condiciones marcadas."
+options = [{ value = "present", label = "Que esté en la habitación", detail = "Avisa si no está a la vista." }, { value = "reach", label = "Que esté al alcance", detail = "Avisa si está en la habitación pero lejos de la cama." }]
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 30
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "sleep_in_bed"
+group = "sleep"
+label = "Se duerme en la cama"
+short_label = "Duerme acostado"
+detail = "Se durmió acostado en la cama, la postura de descanso esperada."
+pictogram = "/assets/pictogramas/laying_in_bed_sleeping.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 15
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "sleep_sitting_in_bed"
+group = "sleep"
+label = "Se duerme incorporado en la cama"
+short_label = "Duerme incorporado"
+detail = "Se durmió sentado en la cama: el cuerpo se desliza y puede terminar en el borde."
+pictogram = "/assets/pictogramas/sitting_in_bed_sleeping.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 15
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "sleep_in_chair"
+group = "sleep"
+label = "Se duerme en la silla"
+short_label = "Duerme en la silla"
+detail = "Se durmió fuera de la cama, sentado. Sin apoyo lateral el deslizamiento es más probable."
+pictogram = "/assets/pictogramas/sitting_in_chair_sleeping.webp"
+art = "figure"
+locked = false
+class = "transition"
+[[rules.params]]
+key = "delay_minutes"
+kind = "confirm"
+type = "number"
+label = "Confirmar durante"
+detail = "Tiempo de confirmación antes de avisar. Cero avisa apenas se detecta."
+unit = "min"
+min = 0
+max = 15
+step = 1
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+[[rules]]
+id = "sleep_dwell"
+group = "sleep"
+label = "Mucho tiempo dormido"
+short_label = "Tiempo dormido"
+detail = "Duración del episodio de sueño. De día avisa la somnolencia que se sale de la rutina."
+pictogram = "/assets/pictogramas/laying_in_bed_sleeping.webp"
+art = "figure"
+locked = false
+class = "dwell"
+[[rules.params]]
+key = "dwell_minutes"
+kind = "dwell"
+type = "number"
+label = "Avisar si supera"
+detail = "Tiempo tolerado antes de avisar."
+unit = "min"
+min = 0
+max = 480
+step = 15
+[[rules.params]]
+key = "sensitivity"
+kind = "sensitivity"
+type = "enum"
+label = "Sensibilidad"
+detail = "Cuánta evidencia pide el sistema antes de disparar la regla."
+options = [{ value = "low", label = "Baja", detail = "Espera más evidencia. Avisa menos veces y más tarde." }, { value = "standard", label = "Estándar", detail = "Equilibrio calibrado para el nivel." }, { value = "high", label = "Alta", detail = "Avisa antes. Más avisos, incluye situaciones dudosas." }]
+
+# La matriz de presets: que hace cada regla en cada nivel de riesgo, de dia y
+# de noche, con su temporizador y su sensibilidad. Es la primera capa del
+# perfil efectivo; encima van la plantilla y el ajuste manual.
+
+[presets.low.fall]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.low.on_floor]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.low.bed_exit]
+day = "off"
+night = "notify"
+params = { delay_minutes = 2, sensitivity = "low" }
+[presets.low.out_of_bed_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 60, sensitivity = "low" }
+[presets.low.bed_edge]
+day = "off"
+night = "off"
+params = { delay_minutes = 3, sensitivity = "low" }
+[presets.low.sitting_in_bed]
+day = "off"
+night = "off"
+params = { delay_minutes = 10, sensitivity = "low" }
+[presets.low.chair_exit]
+day = "off"
+night = "off"
+params = { delay_minutes = 2, sensitivity = "low" }
+[presets.low.wheelchair_exit]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.low.standing_unassisted]
+day = "off"
+night = "off"
+params = { delay_minutes = 10, sensitivity = "low" }
+[presets.low.walking_without_aid]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.low.bed_entry]
+day = "off"
+night = "off"
+params = { delay_minutes = 2, sensitivity = "low" }
+[presets.low.in_bed_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 360, sensitivity = "low" }
+[presets.low.chair_sit]
+day = "off"
+night = "off"
+params = { delay_minutes = 2, sensitivity = "low" }
+[presets.low.wheelchair_sit]
+day = "off"
+night = "off"
+params = { delay_minutes = 1, sensitivity = "low" }
+[presets.low.sitting_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 180, sensitivity = "low" }
+[presets.low.bathroom_visit]
+day = "off"
+night = "off"
+params = { delay_minutes = 0, sensitivity = "low" }
+[presets.low.bathroom_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 25, sensitivity = "low" }
+[presets.low.room_exit]
+day = "off"
+night = "off"
+params = { delay_minutes = 0, sensitivity = "low" }
+[presets.low.room_absence_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 90, sensitivity = "low" }
+[presets.low.outdoor_exit]
+day = "off"
+night = "notify"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.low.outdoor_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 90, sensitivity = "low" }
+[presets.low.bed_rail]
+day = "off"
+night = "off"
+params = { delay_minutes = 10, sensitivity = "low", watch = ["up"] }
+[presets.low.wheelchair_aid]
+day = "off"
+night = "notify"
+params = { delay_minutes = 10, sensitivity = "low", watch = ["reach"] }
+[presets.low.chair_aid]
+day = "off"
+night = "off"
+params = { delay_minutes = 15, sensitivity = "low", watch = ["reach"] }
+[presets.low.walker_aid]
+day = "off"
+night = "notify"
+params = { delay_minutes = 10, sensitivity = "low", watch = ["reach"] }
+[presets.low.sleep_in_bed]
+day = "off"
+night = "off"
+params = { delay_minutes = 5, sensitivity = "low" }
+[presets.low.sleep_sitting_in_bed]
+day = "off"
+night = "off"
+params = { delay_minutes = 5, sensitivity = "low" }
+[presets.low.sleep_in_chair]
+day = "off"
+night = "notify"
+params = { delay_minutes = 5, sensitivity = "low" }
+[presets.low.sleep_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 180, sensitivity = "low" }
+
+[presets.medium.fall]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.medium.on_floor]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.medium.bed_exit]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.medium.out_of_bed_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 45, sensitivity = "standard" }
+[presets.medium.bed_edge]
+day = "off"
+night = "notify"
+params = { delay_minutes = 2, sensitivity = "standard" }
+[presets.medium.sitting_in_bed]
+day = "off"
+night = "off"
+params = { delay_minutes = 5, sensitivity = "standard" }
+[presets.medium.chair_exit]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.medium.wheelchair_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.medium.standing_unassisted]
+day = "off"
+night = "notify"
+params = { delay_minutes = 5, sensitivity = "standard" }
+[presets.medium.walking_without_aid]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.medium.bed_entry]
+day = "off"
+night = "off"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.medium.in_bed_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 300, sensitivity = "standard" }
+[presets.medium.chair_sit]
+day = "off"
+night = "off"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.medium.wheelchair_sit]
+day = "off"
+night = "off"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.medium.sitting_dwell]
+day = "notify"
+night = "off"
+params = { dwell_minutes = 150, sensitivity = "standard" }
+[presets.medium.bathroom_visit]
+day = "off"
+night = "notify"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.medium.bathroom_dwell]
+day = "notify"
+night = "notify"
+params = { dwell_minutes = 20, sensitivity = "standard" }
+[presets.medium.room_exit]
+day = "off"
+night = "notify"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.medium.room_absence_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 60, sensitivity = "standard" }
+[presets.medium.outdoor_exit]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.medium.outdoor_dwell]
+day = "notify"
+night = "alarm"
+params = { dwell_minutes = 60, sensitivity = "standard" }
+[presets.medium.bed_rail]
+day = "off"
+night = "notify"
+params = { delay_minutes = 5, sensitivity = "standard", watch = ["up"] }
+[presets.medium.wheelchair_aid]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 5, sensitivity = "standard", watch = ["present", "reach"] }
+[presets.medium.chair_aid]
+day = "off"
+night = "notify"
+params = { delay_minutes = 10, sensitivity = "standard", watch = ["reach"] }
+[presets.medium.walker_aid]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 5, sensitivity = "standard", watch = ["present", "reach"] }
+[presets.medium.sleep_in_bed]
+day = "off"
+night = "off"
+params = { delay_minutes = 5, sensitivity = "standard" }
+[presets.medium.sleep_sitting_in_bed]
+day = "off"
+night = "notify"
+params = { delay_minutes = 5, sensitivity = "standard" }
+[presets.medium.sleep_in_chair]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 5, sensitivity = "standard" }
+[presets.medium.sleep_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 150, sensitivity = "standard" }
+
+[presets.high.fall]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.on_floor]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.bed_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.out_of_bed_dwell]
+day = "notify"
+night = "alarm"
+params = { dwell_minutes = 30, sensitivity = "high" }
+[presets.high.bed_edge]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 1, sensitivity = "high" }
+[presets.high.sitting_in_bed]
+day = "off"
+night = "notify"
+params = { delay_minutes = 3, sensitivity = "standard" }
+[presets.high.chair_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.wheelchair_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.standing_unassisted]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 3, sensitivity = "standard" }
+[presets.high.walking_without_aid]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.bed_entry]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.high.in_bed_dwell]
+day = "notify"
+night = "off"
+params = { dwell_minutes = 240, sensitivity = "standard" }
+[presets.high.chair_sit]
+day = "notify"
+night = "off"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.high.wheelchair_sit]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 1, sensitivity = "standard" }
+[presets.high.sitting_dwell]
+day = "notify"
+night = "notify"
+params = { dwell_minutes = 120, sensitivity = "standard" }
+[presets.high.bathroom_visit]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 0, sensitivity = "standard" }
+[presets.high.bathroom_dwell]
+day = "alarm"
+night = "alarm"
+params = { dwell_minutes = 15, sensitivity = "high" }
+[presets.high.room_exit]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.room_absence_dwell]
+day = "notify"
+night = "alarm"
+params = { dwell_minutes = 30, sensitivity = "high" }
+[presets.high.outdoor_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[presets.high.outdoor_dwell]
+day = "alarm"
+night = "alarm"
+params = { dwell_minutes = 30, sensitivity = "high" }
+[presets.high.bed_rail]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 3, sensitivity = "high", watch = ["up", "pad"] }
+[presets.high.wheelchair_aid]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 2, sensitivity = "high", watch = ["present", "reach"] }
+[presets.high.chair_aid]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 10, sensitivity = "standard", watch = ["present", "reach"] }
+[presets.high.walker_aid]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 2, sensitivity = "high", watch = ["present", "reach"] }
+[presets.high.sleep_in_bed]
+day = "notify"
+night = "off"
+params = { delay_minutes = 5, sensitivity = "standard" }
+[presets.high.sleep_sitting_in_bed]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 3, sensitivity = "high" }
+[presets.high.sleep_in_chair]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 3, sensitivity = "high" }
+[presets.high.sleep_dwell]
+day = "notify"
+night = "off"
+params = { dwell_minutes = 120, sensitivity = "standard" }
+
+[[templates]]
+id = "balanced"
+label = "Equilibrada"
+detail = "Solo el preset del nivel, sin ajustes de perfil."
+recommended_for = []
+
+[[templates]]
+id = "night_wandering"
+label = "Deambulación nocturna"
+detail = "Refuerza salidas de habitación y exterior durante la noche."
+recommended_for = ["wandering"]
+[templates.rules.room_exit]
+day = "notify"
+night = "alarm"
+[templates.rules.room_absence_dwell]
+night = "alarm"
+params = { dwell_minutes = 20 }
+[templates.rules.outdoor_exit]
+day = "alarm"
+night = "alarm"
+[templates.rules.bed_exit]
+night = "alarm"
+[templates.rules.out_of_bed_dwell]
+night = "alarm"
+params = { dwell_minutes = 20 }
+[templates.rules.sleep_in_chair]
+night = "alarm"
+
+[[templates]]
+id = "wheelchair_transfers"
+label = "Transferencias en silla"
+detail = "Prioriza el momento de la transferencia y el apoyo al alcance."
+recommended_for = ["wheelchair"]
+[templates.rules.wheelchair_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[templates.rules.wheelchair_sit]
+day = "notify"
+night = "notify"
+[templates.rules.wheelchair_aid]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 2 }
+[templates.rules.walking_without_aid]
+day = "alarm"
+night = "alarm"
+
+[[templates]]
+id = "bathroom_assist"
+label = "Asistencia en el baño"
+detail = "Acompaña el circuito del baño con tiempos más cortos."
+recommended_for = []
+[templates.rules.bathroom_visit]
+day = "notify"
+night = "notify"
+[templates.rules.bathroom_dwell]
+day = "alarm"
+night = "alarm"
+params = { dwell_minutes = 10 }
+
+[[templates]]
+id = "post_fall"
+label = "Post caída"
+detail = "Vigilancia reforzada de transiciones después de un evento."
+recommended_for = ["fall_risk"]
+[templates.rules.bed_edge]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 0 }
+[templates.rules.sitting_in_bed]
+day = "notify"
+night = "notify"
+params = { delay_minutes = 1 }
+[templates.rules.standing_unassisted]
+day = "notify"
+night = "alarm"
+params = { delay_minutes = 1 }
+[templates.rules.chair_exit]
+day = "alarm"
+night = "alarm"
+[templates.rules.on_floor]
+params = { sensitivity = "high" }
+
+[[templates]]
+id = "testing"
+label = "Testing (dwell minimos)"
+detail = "Dwell times reducidos para pruebas. Combinar con MANA_ENGINE_SCAN_PERIOD_SECS=5."
+recommended_for = []
+[templates.rules.out_of_bed_dwell]
+day = "notify"
+night = "alarm"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.bathroom_dwell]
+day = "notify"
+night = "alarm"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.in_bed_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.sitting_dwell]
+day = "off"
+night = "notify"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.sleep_dwell]
+day = "off"
+night = "off"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.room_absence_dwell]
+day = "off"
+night = "alarm"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.outdoor_dwell]
+day = "notify"
+night = "alarm"
+params = { dwell_minutes = 1, sensitivity = "high" }
+[templates.rules.bed_exit]
+day = "alarm"
+night = "alarm"
+params = { delay_minutes = 0, sensitivity = "high" }
+[templates.rules.bed_edge]
+day = "off"
+night = "off"
+params = { delay_minutes = 0, sensitivity = "high" }
+[templates.rules.sitting_in_bed]
+day = "off"
+night = "off"
+params = { delay_minutes = 0, sensitivity = "high" }
+[templates.rules.bed_entry]
+day = "off"
+night = "off"
+params = { delay_minutes = 0, sensitivity = "high" }
+[templates.rules.bathroom_visit]
+day = "off"
+night = "off"
+params = { delay_minutes = 0, sensitivity = "high" }
+
+[[risk_factors]]
+id = "fall_history"
+label = "Caídas registradas"
+icon = "/assets/risk-factors/fall.png"
+
+[[risk_factors]]
+id = "bed_exits"
+label = "Salidas de cama nocturnas"
+icon = "/assets/risk-factors/bed.png"
+
+[[risk_factors]]
+id = "wakeups"
+label = "Despertares nocturnos"
+icon = "/assets/risk-factors/wakeup.png"
+
+[[risk_factors]]
+id = "bathroom"
+label = "Baños frecuentes"
+icon = "/assets/risk-factors/bathroom.png"
+
+[[risk_factors]]
+id = "night_activity"
+label = "Actividad nocturna"
+
+[[risk_factors]]
+id = "gait"
+label = "Marcha lenta"
+
+[[risk_factors]]
+id = "transfers"
+label = "Transferencias frecuentes"
+
+[[risk_factors]]
+id = "walker"
+label = "Usa andador"
+icon = "/assets/risk-factors/walker.png"
+
+[[risk_factors]]
+id = "wheelchair"
+label = "Usa silla de ruedas"
+icon = "/assets/risk-factors/wheelchair.png"
+
+[[risk_factors]]
+id = "wandering"
+label = "Deambulación"
+icon = "/assets/risk-factors/deambulacion.png"
+
+# --- Motor de recomendacion --------------------------------------------------
+#
+# Todo lo de arriba se genero desde `api/alarm-presets.js`. Esto de aca abajo se
+# escribe a mano, y es la parte que Node tenia **hardcodeada** dentro de
+# `predictRiskLevel`: los umbrales, los pesos y los cortes de nivel vivian en el
+# codigo, asi que subir la exigencia de una señal clinica era un deploy.
+#
+# Aca es dato. El mecanismo —juntar las señales, aplicar las reglas, sumar y
+# cortar— es lo unico que queda en Rust.
+[recomendacion]
+# Ventana de observacion para las señales diarias.
+window_days = 14
+# Los incidentes pesan mas tiempo: una caida no deja de importar en dos semanas.
+incident_window_days = 90
+# Cortes de nivel sobre el puntaje acumulado.
+medium_at = 3
+high_at = 6
+
+# Politica de aplicacion automatica. Una subida necesita evidencia observada;
+# ninguna bajada se aplica sola y nunca se cambia dos veces dentro del piso.
+[autopilot]
+minimum_signals_for_raise = 1
+minimum_days_between_changes = 7
+
+# Historial de incidentes. Una caida pesa mas que un incidente de transferencia,
+# y una caida grave suma encima.
+[[recomendacion.reglas]]
+tipo = "incidentes"
+factor = "fall_history"
+kinds = ["fall", "transfer"]
+puntos_con_caida = 2
+puntos_sin_caida = 1
+puntos_si_grave = 1
+severidades_graves = ["high", "critical"]
+
+# Salidas de cama nocturnas. La transicion con mas caidas asociadas.
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "bed_exits"
+senal = "bed_exits_per_night"
+direccion = "al_menos"
+unidad = "por noche"
+decimales = 1
+bandas = [{ umbral = 3.0, puntos = 2 }, { umbral = 1.5, puntos = 1 }]
+
+# Los despertares son episodios, no salidas: el que se despierta no siempre se
+# levanta, pero el que se levanta siempre se desperto. Suman por separado.
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "wakeups"
+senal = "wakes_per_night"
+direccion = "al_menos"
+unidad = "por noche"
+decimales = 1
+bandas = [{ umbral = 6.0, puntos = 2 }, { umbral = 4.0, puntos = 1 }]
+
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "night_activity"
+senal = "awake_minutes_per_night"
+direccion = "al_menos"
+unidad = "min despierto por noche"
+decimales = 0
+bandas = [{ umbral = 120.0, puntos = 1 }]
+
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "bathroom"
+senal = "bathroom_visits_per_day"
+direccion = "al_menos"
+unidad = "visitas por dia"
+decimales = 1
+bandas = [{ umbral = 10.0, puntos = 2 }, { umbral = 7.0, puntos = 1 }]
+
+# La marcha solo pondera cuando el residente camina: en silla de ruedas la
+# ausencia de velocidad es el patron esperado, no un deterioro.
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "gait"
+senal = "walking_speed_mps"
+direccion = "como_mucho"
+unidad = "m/s"
+decimales = 2
+sin_accesorio = ["wheelchair"]
+bandas = [{ umbral = 0.5, puntos = 2 }, { umbral = 0.8, puntos = 1 }]
+
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "transfers"
+senal = "transfers_per_day"
+direccion = "al_menos"
+unidad = "por dia"
+decimales = 1
+bandas = [{ umbral = 8.0, puntos = 1 }]
+
+# Señal que Node no tenia: el hub ya emite alertas, y cuantas veces sono la cama
+# de un residente es evidencia de como le fue, no de como lo configuraron.
+[[recomendacion.reglas]]
+tipo = "banda"
+factor = "night_activity"
+senal = "alerts_per_day"
+direccion = "al_menos"
+unidad = "alertas por dia"
+decimales = 1
+bandas = [{ umbral = 4.0, puntos = 2 }, { umbral = 2.0, puntos = 1 }]
+
+# Lo declarado en el perfil del residente. No es historial observado: es lo que
+# alguien afirmo, con su fecha y su autor.
+[[recomendacion.reglas]]
+tipo = "rasgo"
+factor = "fall_history"
+code = "fall_risk"
+puntos = 1
+detalle = "Perfil con riesgo de caida declarado"
+
+[[recomendacion.reglas]]
+tipo = "rasgo"
+factor = "wandering"
+code = "wandering"
+puntos = 2
+detalle = "Deambulacion registrada en el perfil"
+
+[[recomendacion.reglas]]
+tipo = "accesorio"
+puntos = 1
+detalle = "Declarado en el perfil del residente"
